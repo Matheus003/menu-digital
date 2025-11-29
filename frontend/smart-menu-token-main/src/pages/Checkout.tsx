@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { orderApi } from '@/services/api';
 
 export default function Checkout() {
   const { items, total, clearCart } = useCart();
@@ -64,38 +64,27 @@ export default function Checkout() {
     setIsProcessing(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke('create-payment', {
-        body: {
-          customerName: name.trim(),
-          customerAge: ageNumber,
-          tableNumber: parseInt(tableNumber),
-          items: items.map(item => ({
-            id: item.id,
-            name: item.name,
-            price: item.price,
-            quantity: item.quantity,
-            isAlcoholic: item.isAlcoholic || false,
-          })),
-          total,
-        },
+      const order = await orderApi.createOrder({
+        customerName: name.trim(),
+        tableNumber: tableNumber,
+        items: items.map(item => ({
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+        })),
       });
 
-      if (error) throw error;
-
-      if (data?.url) {
-        // Open Stripe checkout in new tab
-        window.open(data.url, '_blank');
-        
-        // Clear cart and navigate to success page
-        clearCart();
-        navigate(`/order/${data.token}`);
-      } else {
-        throw new Error('No checkout URL returned');
-      }
-    } catch (error: any) {
-      console.error('Payment error:', error);
       toast({
-        title: "Erro no pagamento",
+        title: "Pedido criado!",
+        description: `Seu pedido #${order.token} foi criado com sucesso`,
+      });
+
+      clearCart();
+      navigate(`/order/${order.token}`);
+    } catch (error: any) {
+      console.error('Order error:', error);
+      toast({
+        title: "Erro ao criar pedido",
         description: error.message || "Ocorreu um erro ao processar seu pedido",
         variant: "destructive",
       });
@@ -221,7 +210,7 @@ export default function Checkout() {
             className="w-full h-12 sm:h-11 text-base"
             disabled={isProcessing || (hasAlcoholicItems && isUnderage)}
           >
-            {isProcessing ? 'Processando...' : 'Pagar com Stripe'}
+            {isProcessing ? 'Processando...' : 'Finalizar Pedido'}
           </Button>
         </form>
       </main>

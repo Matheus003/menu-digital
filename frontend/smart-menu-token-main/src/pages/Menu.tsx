@@ -7,7 +7,7 @@ import burgerImg from '@/assets/burger.jpg';
 import drinkImg from '@/assets/drink.jpg';
 import dessertImg from '@/assets/dessert.jpg';
 import friesImg from '@/assets/fries.jpg';
-import { UtensilsCrossed, Package } from 'lucide-react';
+import { UtensilsCrossed, Package, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const products = {
@@ -99,8 +99,18 @@ export default function Menu() {
             <Button
               variant="outline"
               size="icon"
+              onClick={() => navigate('/admin/orders')}
+              className="h-9 w-9 sm:h-10 sm:w-10"
+              title="Administração"
+            >
+              <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
               onClick={() => navigate('/track')}
               className="h-9 w-9 sm:h-10 sm:w-10"
+              title="Acompanhar Pedido"
             >
               <Package className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
